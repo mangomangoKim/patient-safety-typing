@@ -258,15 +258,12 @@ tr.me td{font-weight:800}
   <h1>AMC<br><em>환자안전 타자 챌린지</em></h1>
   <div class="subtitle">정확한 확인이 환자안전을 지킵니다!</div>
   <div class="form">
-    <div class="field"><label for="name">도전자 성명</label><input id="name" maxlength="20" placeholder="실명으로 입력하세요" autocomplete="off"></div>
+    <div class="field"><label for="name">닉네임</label><input id="name" maxlength="20" placeholder="닉네임을 입력하세요" autocomplete="off"></div>
     <div class="field"><label for="empId">사번 앞 4자리</label><input id="empId" maxlength="4" placeholder="예) A123" autocomplete="off"></div>
     <div class="field"><label for="unit">소속 부서 또는 진료과</label><input id="unit" maxlength="30" placeholder="예) 000 Unit, 이비인후과, PI팀 등" autocomplete="off"></div>
     <div id="err" class="error" role="alert"></div>
     <div id="masterChip" class="master">마스터 계정이 확인되었습니다. 랭킹 보기에서 마스터 로그인을 진행하세요.</div>
-    <div class="consent"><label><input id="privacyConsent" type="checkbox"> <span>경품 수령 및 참여 확인을 위한 개인정보 수집·이용에 동의합니다. 수집 항목: 성명, 사번 앞 4자리, 소속 부서, 게임 기록.</span></label></div>
-    <div class="consent"><label><input id="prizeConsent" type="checkbox"> <span>최종 참여 인증샷 제출을 완료해야 이벤트 참여가 가능하며, 경품 수령 시 경품 금액에 대한 세금은 추후 월급에서 차감되는 것에 동의합니다.</span></label></div>
     <div class="actions"><button id="startBtn" class="btn" onclick="startChallenge()" disabled>게임 시작</button><button id="selectBtn" class="btn white" onclick="showSelect()" disabled>Stage 보기</button><button class="btn white" onclick="openRanking()">랭킹 보기</button><button id="myResultBtn" class="btn white" onclick="showMyResult()" disabled>내 결과 보기</button></div>
-    <p class="notice">최종 완료 화면을 캡처하여 인증샷으로 제출하세요.</p>
   </div>
 </div></div></section>
 
@@ -316,7 +313,7 @@ tr.me td{font-weight:800}
   <h2><span id="finalName"></span> 님, 환자안전 영웅으로 인정합니다!</h2>
   <div id="finalDate" class="finalDate"></div>
   <div class="capture"><div class="finalGrid"><div class="box"><small>총 점수</small><b id="scoreAgain"></b></div><div class="box"><small>정확도</small><b id="allAcc"></b></div><div class="box"><small>평균 타수</small><b id="allCpm"></b></div><div class="box"><small>총 타이핑 시간</small><b id="allTime"></b></div></div>
-  <p class="notice">인증샷 제출용 화면입니다. 도전자 이름, 점수, Ranking이 보이도록 캡처해 주세요.</p></div>
+  <p class="notice">도전자 닉네임, 점수, Ranking이 표시된 결과 화면입니다.</p></div>
   <div class="actions"><button class="btn" onclick="window.print()">결과 저장/인쇄</button><button class="btn gray" onclick="startChallenge()">처음부터 다시 도전</button><button class="btn white" onclick="goHome()">처음으로</button><button class="btn white" onclick="openRanking()">랭킹 보기</button></div>
 </div></section>
 </div>
@@ -370,18 +367,16 @@ function cleanInputs(){$("empId").value=$("empId").value.toUpperCase().replace(/
 function valid(alertIt=false){
   cleanInputs();
   let p=info(),msg="";
-  if(!p.name) msg="도전자 성명을 입력하세요.";
+  if(!p.name) msg="닉네임을 입력하세요.";
   else if(!/^[A-Z][0-9]{3}$/.test(p.employeeId)) msg="사번 앞 4자리는 알파벳 1글자와 숫자 3자리로 입력하세요. 예: A990";
   else if(!p.unit) msg="소속 부서 또는 진료과를 입력하세요.";
-  else if(!$("privacyConsent").checked) msg="개인정보 수집·이용 동의가 필요합니다.";
-  else if(!$("prizeConsent").checked) msg="경품 추첨 및 세금 차감 안내에 대한 동의가 필요합니다.";
   $("err").textContent=msg;
   if(alertIt&&msg) alert(msg);
   return !msg;
 }
 async function sha256(t){let b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join("")}
 async function formState(){let ok=valid(false);$("startBtn").disabled=!ok;$("selectBtn").disabled=!ok;$("myResultBtn").disabled=!ok;let p=info();try{masterEligible=(await sha256(`${p.name}|${p.unit}|${p.employeeId}`))===CONFIG.MASTER_HASH}catch(e){masterEligible=false}$("masterChip").classList.toggle("on",masterEligible)}
-["name","empId","unit","privacyConsent","prizeConsent"].forEach(id=>{$(id).addEventListener("input",formState);$(id).addEventListener("change",formState)});
+["name","empId","unit"].forEach(id=>{$(id).addEventListener("input",formState);$(id).addEventListener("change",formState)});
 
 /* ================= stage select ================= */
 function starsByScore(sc){if(sc>=70)return 3;if(sc>=50)return 2;if(sc>=30)return 1;return 0}
